@@ -28,6 +28,13 @@ describe("encontrarPossiveisDuplicatas", () => {
     assert.deepEqual(encontrarPossiveisDuplicatas([novo], [existente]), []);
   });
 
+  it("telefone placeholder (só um dígito repetido) não conta como telefone igual", () => {
+    const novo = registro({ ref: "linha 2", nome: "Restaurante Sabor da Casa", telefone: "(98) 00000-0000" });
+    const existente = registro({ ref: "empresa #7", nome: "Restaurante Sabor Bom", telefone: "98 00000000" });
+
+    assert.deepEqual(encontrarPossiveisDuplicatas([novo], [existente]), []);
+  });
+
   it("nome só parecido, sem telefone nem endereço iguais, não é apontado", () => {
     const novo = registro({ ref: "linha 2", nome: "Mercearia Silva", telefone: "99111 1111", logradouro: "Rua A, 1" });
     const existente = registro({ ref: "empresa #3", nome: "Mercearia Silveira", telefone: "98222 2222", logradouro: "Av. Z, 99" });

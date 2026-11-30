@@ -149,7 +149,59 @@ export function DuplicatasRevisao({ grupos: iniciais, podeRemover }: { grupos: G
                 </div>
               </header>
 
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
+              {/* Mobile: um cartão por empresa, sem rolagem horizontal. */}
+              <fieldset className="space-y-3 md:hidden">
+                <legend className="sr-only">Empresa a manter</legend>
+                {grupo.membros.map((membro) => {
+                  const marcada = escolha === membro.id;
+                  return (
+                    <div
+                      key={membro.id}
+                      className={`rounded-lg border p-3 ${marcada ? "border-[#1b3383] bg-blue-50/60" : "border-slate-200"}`}
+                    >
+                      <label className="flex cursor-pointer items-start gap-3">
+                        <input
+                          type="radio"
+                          name={`manter-${grupo.chave}`}
+                          checked={marcada}
+                          onChange={() => setSelecionadas((atuais) => ({ ...atuais, [grupo.chave]: membro.id }))}
+                          className="mt-1 h-5 w-5 flex-shrink-0 accent-[#1b3383]"
+                          disabled={ativo}
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block break-words font-semibold text-slate-800">{membro.razaoSocial}</span>
+                          <span className="block text-xs text-slate-400">
+                            Manter esta · #{membro.id}
+                            {membro.id === sugerida(grupo) && (
+                              <span className="ml-1.5 rounded bg-emerald-100 px-1.5 text-[10px] font-semibold text-emerald-700">
+                                mais completa
+                              </span>
+                            )}
+                          </span>
+                        </span>
+                      </label>
+                      <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 text-sm min-[420px]:grid-cols-2">
+                        {CAMPOS.map((campo) => {
+                          const diverge = campoDiverge(grupo, campo);
+                          return (
+                            <div key={campo.rotulo} className={`min-w-0 ${diverge ? "rounded bg-amber-50 px-2 py-1" : ""}`}>
+                              <dt className="text-xs font-medium text-slate-500">
+                                {campo.rotulo}
+                                {diverge && <span className="ml-1 text-amber-600">•</span>}
+                              </dt>
+                              <dd className="break-words text-slate-800">
+                                {campo.valor(membro) || <span className="text-slate-300">—</span>}
+                              </dd>
+                            </div>
+                          );
+                        })}
+                      </dl>
+                    </div>
+                  );
+                })}
+              </fieldset>
+
+              <div className="hidden overflow-x-auto rounded-lg border border-slate-200 md:block">
                 <table className="w-full min-w-[560px] border-collapse text-sm">
                   <thead>
                     <tr className="bg-slate-50 text-left text-xs text-slate-500">
@@ -208,19 +260,19 @@ export function DuplicatasRevisao({ grupos: iniciais, podeRemover }: { grupos: G
               <p className="text-xs text-slate-400">• campo diferente entre as empresas do grupo</p>
 
               {erro && (
-                <p className="flex items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-                  <AlertTriangle className="h-4 w-4" /> {erro}
+                <p role="alert" className="flex items-start gap-1.5 break-words rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" /> {erro}
                 </p>
               )}
 
               <footer className="flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <Button variant="outline" size="sm" onClick={() => marcarNaoDuplicatas(grupo)} disabled={ativo}>
-                  {ativo ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => marcarNaoDuplicatas(grupo)} disabled={ativo}>
+                  {ativo ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
                   Não são duplicatas
                 </Button>
 
                 {podeRemover && confirmando !== grupo.chave && (
-                  <Button variant="danger" size="sm" onClick={() => setConfirmando(grupo.chave)} disabled={ativo}>
+                  <Button variant="danger" size="sm" className="w-full sm:w-auto" onClick={() => setConfirmando(grupo.chave)} disabled={ativo}>
                     Manter a selecionada e excluir {removerQuantidade} {removerQuantidade === 1 ? "outra" : "outras"}
                   </Button>
                 )}
@@ -230,12 +282,12 @@ export function DuplicatasRevisao({ grupos: iniciais, podeRemover }: { grupos: G
                     <p className="text-sm text-red-900">
                       Excluir {removerQuantidade} {removerQuantidade === 1 ? "empresa" : "empresas"}? Não dá para desfazer.
                     </p>
-                    <div className="flex gap-2">
-                      <Button variant="danger" size="sm" onClick={() => manterEscolhida(grupo)} disabled={ativo}>
-                        {ativo ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <Button variant="danger" size="sm" className="w-full sm:w-auto" onClick={() => manterEscolhida(grupo)} disabled={ativo}>
+                        {ativo ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
                         Confirmar exclusão
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => setConfirmando(null)} disabled={ativo}>
+                      <Button variant="ghost" size="sm" className="w-full sm:w-auto" onClick={() => setConfirmando(null)} disabled={ativo}>
                         Cancelar
                       </Button>
                     </div>

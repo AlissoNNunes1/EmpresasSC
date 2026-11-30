@@ -69,8 +69,10 @@ function compararNomes(a: RegistroComparavel, b: RegistroComparavel): Comparacao
 }
 
 // Últimos 8 dígitos ignoram DDD e nono dígito, que variam entre cadastros.
+// Telefone placeholder ("00000000", "11111111") não identifica ninguém: ignorado.
 function ultimosDigitosDoTelefone(telefone = ""): string {
-  return telefone.replace(/\D/g, "").slice(-8);
+  const digitos = telefone.replace(/\D/g, "").slice(-8);
+  return /^(\d)\1*$/.test(digitos) ? "" : digitos;
 }
 
 function telefonesIguais(a: RegistroComparavel, b: RegistroComparavel): boolean {

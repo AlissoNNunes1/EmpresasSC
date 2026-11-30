@@ -1,7 +1,7 @@
 // Revisão de possíveis duplicatas já cadastradas: monta os grupos e aplica as decisões do usuário.
 import { prisma } from "@/lib/prisma";
 import { encontrarPossiveisDuplicatas, type PossivelDuplicata, type RegistroComparavel } from "../empresa/duplicatas";
-import { agruparPorComponente, chaveDoPar } from "./grupos";
+import { agruparPorClique, chaveDoPar } from "./grupos";
 
 export type MembroDuplicata = {
   id: number;
@@ -76,9 +76,10 @@ export async function listarGruposDeDuplicatas(): Promise<GrupoDuplicata[]> {
 
   const empresasPorId = new Map(empresas.map((empresa) => [empresa.id, empresa]));
 
-  return agruparPorComponente(pares)
+  return agruparPorClique(pares)
     .map((ids) => {
-      const paresDoGrupo = pares.filter((par) => ids.includes(par.a));
+      const dentroDoGrupo = new Set(ids);
+      const paresDoGrupo = pares.filter((par) => dentroDoGrupo.has(par.a) && dentroDoGrupo.has(par.b));
       return {
         chave: ids.join("-"),
         scoreMaximo: Math.max(...paresDoGrupo.map((par) => par.score)),
